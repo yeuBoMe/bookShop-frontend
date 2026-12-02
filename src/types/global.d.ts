@@ -337,4 +337,9 @@ declare global {
     text: string;
     timestamp: string;
   }
+
+  interface IChatHistoryItem {
+    role: "user" | "assistant";
+    content: string;
+  }
 }

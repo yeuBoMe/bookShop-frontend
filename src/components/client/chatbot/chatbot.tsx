@@ -4,12 +4,26 @@ import { Button, Input, FloatButton, Spin, App } from "antd";
 import { MessageOutlined, SendOutlined, CloseOutlined } from "@ant-design/icons";
 import { chatbotAPI } from "@/services/api.service";
 import { useCurrentApp } from "@/components/context/app.context";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+import { useAddToCart } from "@/hooks/use-add-to-cart";
 import "@/styles/chatbot.scss";
+
+interface ChatBookSummary {
+    id: number;
+    name: string;
+    author?: string;
+    price?: number;
+    quantity?: number;
+    image?: string;
+    averageStars?: number;
+}
 
 interface Message {
     from: "user" | "bot";
     text: string;
+    books?: ChatBookSummary[];
+    isError?: boolean;
+    retryText?: string;
 }
 
 const CHAT_STORAGE_KEY = "bookshop_chat_history";
@@ -18,6 +32,7 @@ const ChatbotPopup = () => {
     const { user } = useCurrentApp();
     const navigate = useNavigate();
     const { notification } = App.useApp();
+    const addToCart = useAddToCart();
 
     const { t } = useTranslation();
     const [open, setOpen] = useState(false);
@@ -27,7 +42,6 @@ const ChatbotPopup = () => {
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const controllerRef = useRef<AbortController | null>(null);
 
-    // Lưu + khôi phục lịch sử chat theo user
     useEffect(() => {
         if (!user?.id) return;
 
@@ -51,24 +65,36 @@ const ChatbotPopup = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
 
-    const handleSend = async () => {
-        if (!input.trim() || loading) return;
+    const handleSend = async (overrideText?: string) => {
+        const textToSend = (overrideText ?? input).trim();
+        if (!textToSend || loading) return;
 
-        const userText = input.trim();
-        setInput("");
-        setMessages(prev => [...prev, { from: "user", text: userText }]);
+        if (!overrideText) {
+            setInput("");
+            setMessages(prev => [...prev, { from: "user", text: textToSend }]);
+        }
         setLoading(true);
 
         controllerRef.current?.abort();
         const controller = new AbortController();
         controllerRef.current = controller;
 
+        const recentHistory: IChatHistoryItem[] = messages
+            .filter(m => !m.isError && m.text.trim().length > 0)
+            .slice(-6)
+            .map(m => ({
+                role: m.from === "user" ? "user" : "assistant",
+                content: m.text,
+            }));
+
         try {
-            const res = await chatbotAPI(userText);
-            const botReply = res.data?.message || t("bot.fallback");
+            const res = await chatbotAPI(textToSend, recentHistory);
+            const data: any = res.data;
+            const botReply: string = data?.botMessage ?? data?.message ?? t("bot.fallback");
+            const books: ChatBookSummary[] = Array.isArray(data?.books) ? data.books : [];
 
             setLoading(false);
-            setMessages(prev => [...prev, { from: "bot", text: "" }]);
+            setMessages(prev => [...prev, { from: "bot", text: "", books }]);
 
             let displayed = "";
             for (let i = 0; i < botReply.length; i++) {
@@ -78,15 +104,20 @@ const ChatbotPopup = () => {
                     const copy = [...prev];
                     copy[copy.length - 1] = {
                         from: "bot",
-                        text: displayed + (i < botReply.length - 1 ? "cursor" : ""),
+                        text: displayed + (i < botReply.length - 1 ? "▌" : ""),
+                        books,
                     };
                     return copy;
                 });
-                await new Promise(r => setTimeout(r, 20));
+                await new Promise(r => setTimeout(r, 15));
             }
         } catch (err: any) {
+            setLoading(false);
             if (err.name !== "AbortError") {
-                setMessages(prev => [...prev, { from: "bot", text: t("bot.error") }]);
+                setMessages(prev => [
+                    ...prev,
+                    { from: "bot", text: t("bot.error"), isError: true, retryText: textToSend },
+                ]);
             }
         } finally {
             controllerRef.current = null;
@@ -138,7 +169,64 @@ const ChatbotPopup = () => {
 
                             {messages.map((msg, i) => (
                                 <div key={i} className={`msg ${msg.from}`}>
-                                    <p>{msg.text}</p>
+                                    <p style={{ whiteSpace: "pre-wrap" }}>{msg.text}</p>
+                                    {msg.isError && msg.retryText && (
+                                        <Button
+                                            size="small"
+                                            type="link"
+                                            onClick={() => handleSend(msg.retryText)}
+                                            style={{ paddingLeft: 0 }}
+                                        >
+                                            {t("bot.retry", "Thử lại")}
+                                        </Button>
+                                    )}
+                                    {msg.books && msg.books.length > 0 && (
+                                        <div className="chatbot-books" style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8 }}>
+                                            {msg.books.map(b => (
+                                                <div
+                                                    key={b.id}
+                                                    style={{
+                                                        display: "flex",
+                                                        gap: 8,
+                                                        alignItems: "center",
+                                                        padding: 6,
+                                                        borderRadius: 6,
+                                                        background: "#fff",
+                                                        border: "1px solid #f0f0f0",
+                                                    }}
+                                                >
+                                                    {b.image && (
+                                                        <img
+                                                            src={b.image}
+                                                            alt={b.name}
+                                                            style={{ width: 40, height: 56, objectFit: "cover", borderRadius: 4 }}
+                                                        />
+                                                    )}
+                                                    <div style={{ flex: 1, minWidth: 0 }}>
+                                                        <Link
+                                                            to={`/books/${b.id}`}
+                                                            style={{ fontWeight: 500, display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+                                                        >
+                                                            {b.name}
+                                                        </Link>
+                                                        {b.price != null && (
+                                                            <span style={{ fontSize: 12, color: "#cf1322" }}>
+                                                                {b.price.toLocaleString()} đ
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <Button
+                                                        size="small"
+                                                        type="primary"
+                                                        disabled={(b.quantity ?? 0) <= 0}
+                                                        onClick={() => addToCart(b as unknown as IBook, 1)}
+                                                    >
+                                                        +
+                                                    </Button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
                                 </div>
                             ))}
 
@@ -156,7 +244,7 @@ const ChatbotPopup = () => {
                                 placeholder={t("chat.inputPlaceholder")}
                                 value={input}
                                 onChange={e => setInput(e.target.value)}
-                                onPressEnter={handleSend}
+                                onPressEnter={() => handleSend()}
                                 disabled={loading}
                                 allowClear
                             />
@@ -164,7 +252,7 @@ const ChatbotPopup = () => {
                                 type="primary"
                                 shape="circle"
                                 icon={<SendOutlined />}
-                                onClick={handleSend}
+                                onClick={() => handleSend()}
                                 loading={loading}
                                 disabled={!input.trim()}
                             />

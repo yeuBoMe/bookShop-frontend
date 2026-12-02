@@ -388,8 +388,8 @@ export const createMomopayUrlAPI = (totalPrice: number, orderInfo: string) => {
 };
 
 // Module chatbot
-export const chatbotAPI = (message: string) => {
-  return axios.post<IBackendRes<IChatBot>>("/api/v1/chatbot", { message });
+export const chatbotAPI = (message: string, history?: IChatHistoryItem[]) => {
+  return axios.post<IBackendRes<IChatBot>>("/api/v1/chatbot", { message, history });
 };
 
 // Module rating
