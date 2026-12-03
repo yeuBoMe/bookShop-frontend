@@ -611,3 +611,23 @@ export const exportOrdersCsvAPI = (status?: string) => {
     responseType: "blob",
   });
 };
+
+export const getForYouRecommendationsAPI = (limit?: number) => {
+  const query = limit ? `?limit=${limit}` : "";
+  return axios.get<IBackendRes<IBookRecommendation[]>>(
+    `/api/v1/recommendations/for-you${query}`
+  );
+};
+
+export const getSimilarBooksAPI = (bookId: number, limit?: number) => {
+  const query = limit ? `?limit=${limit}` : "";
+  return axios.get<IBackendRes<IBookRecommendation[]>>(
+    `/api/v1/books/${bookId}/similar${query}`
+  );
+};
+
+export const recordBookViewAPI = (bookId: number) => {
+  return axios.post<IBackendRes<void>>(
+    `/api/v1/recommendations/views/${bookId}`
+  );
+};

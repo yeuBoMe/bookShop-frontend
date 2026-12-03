@@ -14,6 +14,8 @@ import {
     Empty,
     Avatar,
     Input,
+    Spin,
+    Tag,
 } from "antd";
 import {
     ShoppingCartOutlined,
@@ -29,11 +31,13 @@ import {
     createRatingAPI,
     fetchListRatingsByBookIdAPI,
     getBookByIdAPI,
-    getRatingByUserIdAndBookIdAPI
+    getRatingByUserIdAndBookIdAPI,
+    getSimilarBooksAPI,
+    recordBookViewAPI
 } from "@/services/api.service";
 import { useCurrentApp } from "@/components/context/app.context";
 import { useAddToCart } from "@/hooks/use-add-to-cart";
-import { getImageUrl } from "@/services/helper";
+import { formatPrice, getBookImageUrl, getImageUrl } from "@/services/helper";
 
 const { TextArea } = Input;
 
@@ -54,6 +58,8 @@ const BookDetailPage = () => {
 
     const [book, setBook] = useState<IBook | null>(null);
     const [quantity, setQuantity] = useState<number>(1);
+    const [similarBooks, setSimilarBooks] = useState<IBookRecommendation[]>([]);
+    const [similarLoading, setSimilarLoading] = useState<boolean>(false);
 
     const [ratings, setRatings] = useState<IRating[]>([]);
     const [totalRatings, setTotalRatings] = useState<number>(0);
@@ -81,11 +87,27 @@ const BookDetailPage = () => {
             const bookId = parseInt(id);
             fetchBookDetailById(bookId);
             fetchListRatingsByBookId(bookId, 1);
+            fetchSimilarBooks(bookId);
             if (user && user.id) {
                 fetchUserRating(user?.id, bookId);
+                recordBookViewAPI(bookId).catch(() => {});
             }
         }
     }, [id]);
+
+    const fetchSimilarBooks = async (bookId: number) => {
+        try {
+            setSimilarLoading(true);
+            const res = await getSimilarBooksAPI(bookId, 4);
+            if (res.data) {
+                setSimilarBooks(res.data);
+            }
+        } catch {
+            setSimilarBooks([]);
+        } finally {
+            setSimilarLoading(false);
+        }
+    };
 
     const fetchBookDetailById = async (bookId: number) => {
         try {
@@ -668,6 +690,47 @@ const BookDetailPage = () => {
                     {/* Description Tabs */}
                     <div className="book-description-section">
                         <Tabs defaultActiveKey="1" items={tabItems} />
+                    </div>
+
+                    <Divider />
+
+                    {/* Similar Books */}
+                    <div className="similar-books-section">
+                        <h3 className="similar-books-title">{t("book.similarBooks")}</h3>
+                        {similarLoading ? (
+                            <div className="similar-books-loading"><Spin /></div>
+                        ) : similarBooks.length === 0 ? (
+                            <Empty description={t("book.noSimilarBooks")} />
+                        ) : (
+                            <div className="similar-books-grid">
+                                {similarBooks.map((item) => (
+                                    <div
+                                        key={item.book.id}
+                                        className="similar-book-card"
+                                        onClick={() => navigate(`/books/${item.book.id}`)}
+                                    >
+                                        <div className="similar-book-image">
+                                            <img
+                                                src={getBookImageUrl(item.book.images)}
+                                                alt={item.book.name}
+                                            />
+                                        </div>
+                                        <div className="similar-book-info">
+                                            {item.reason && (
+                                                <Tag color="blue" className="similar-book-reason">
+                                                    {item.reason}
+                                                </Tag>
+                                            )}
+                                            <div className="similar-book-name">{item.book.name}</div>
+                                            <div className="similar-book-author">{item.book.author}</div>
+                                            <div className="similar-book-price">
+                                                {formatPrice(item.book.price)}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>

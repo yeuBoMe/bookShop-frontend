@@ -342,4 +342,17 @@ declare global {
     role: "user" | "assistant";
     content: string;
   }
+
+  type RecommendationReasonCode =
+    | "SAME_CATEGORY"
+    | "SAME_AUTHOR"
+    | "BOUGHT_TOGETHER"
+    | "POPULAR";
+
+  interface IBookRecommendation {
+    book: IBook;
+    reasonCode: RecommendationReasonCode;
+    reason: string;
+    score: number;
+  }
 }

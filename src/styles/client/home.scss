@@ -914,3 +914,16 @@ $radius-lg: t.$radius-2xl;
     background: t.$primary;
   }
 }
+
+.for-you-section {
+  .recommendation-card-wrapper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .recommendation-reason-tag {
+    align-self: flex-start;
+    margin-bottom: 6px;
+  }
+}

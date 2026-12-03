@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { App, Carousel, Rate, Spin } from "antd";
+import { App, Carousel, Empty, Rate, Spin, Tag } from "antd";
 import { useTranslation } from "react-i18next";
 import {
     ShoppingCartOutlined,
@@ -13,7 +13,11 @@ import {
     ThunderboltOutlined
 } from "@ant-design/icons";
 import "styles/client/home.scss";
-import { fetchAllBooksAPI, fetchAllCategoriesSelectAPI } from "@/services/api.service";
+import {
+    fetchAllBooksAPI,
+    fetchAllCategoriesSelectAPI,
+    getForYouRecommendationsAPI
+} from "@/services/api.service";
 import { useAddToCart } from "@/hooks/use-add-to-cart";
 import { formatPrice, getBookImageUrl } from "@/services/helper";
 
@@ -28,6 +32,7 @@ const HomePage = () => {
     const [featuredBooks, setFeaturedBooks] = useState<IBook[]>([]);
     const [newArrivals, setNewArrivals] = useState<IBook[]>([]);
     const [bestSellers, setBestSellers] = useState<IBook[]>([]);
+    const [forYouRecommendations, setForYouRecommendations] = useState<IBookRecommendation[]>([]);
     const [categories, setCategories] = useState<ICategory[]>([]);
 
     useEffect(() => {
@@ -57,6 +62,15 @@ const HomePage = () => {
             const bestRes = await fetchAllBooksAPI("page=1&size=4&sort=price,desc");
             if (bestRes.data) {
                 setBestSellers(bestRes.data.result);
+            }
+
+            try {
+                const forYouRes = await getForYouRecommendationsAPI(4);
+                if (forYouRes.data) {
+                    setForYouRecommendations(forYouRes.data);
+                }
+            } catch {
+                // Non-blocking: recommendation failure should not break home page
             }
 
         } catch (error: any) {
@@ -268,6 +282,36 @@ const HomePage = () => {
                         {bestSellers.map((book) => renderBookCard(book))}
                     </div>
                 </div>
+            </section>
+
+            {/* For You Recommendations */}
+            <section className="featured-products for-you-section">
+                <div className="section-header">
+                    <h2 className="section-title">
+                        <StarOutlined /> {t("home.forYou")}
+                    </h2>
+                    <button className="section-link" onClick={() => handleNavigate("/books")}>
+                        {t("home.viewAll")} <RightOutlined />
+                    </button>
+                </div>
+                {loading ? (
+                    <div className="loading-box"><Spin /></div>
+                ) : forYouRecommendations.length === 0 ? (
+                    <Empty description={t("home.noRecommendations")} />
+                ) : (
+                    <div className="products-grid">
+                        {forYouRecommendations.map((item) => (
+                            <div key={item.book.id} className="recommendation-card-wrapper">
+                                {item.reason && (
+                                    <Tag color="blue" className="recommendation-reason-tag">
+                                        {item.reason}
+                                    </Tag>
+                                )}
+                                {renderBookCard(item.book)}
+                            </div>
+                        ))}
+                    </div>
+                )}
             </section>
 
             {/* Featured Products */}
