@@ -8,7 +8,7 @@ import { LANGUAGE_STORAGE_KEY } from "@/i18n";
 
 const baseURL =
   import.meta.env.VITE_BACKEND_URL ||
-  "https://bookshop-backend-k6vv.onrender.com";
+  "https://bookshop-backend-rk5k.onrender.com";
 
 const ACCESS_TOKEN_KEY = "access_token";
 const REFRESH_URL = "/api/v1/auth/refresh";
