@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, Input, FloatButton, Spin, App } from "antd";
+import { Button, Input, FloatButton, Spin, App, Tag } from "antd";
 import { MessageOutlined, SendOutlined, CloseOutlined } from "@ant-design/icons";
 import { chatbotAPI } from "@/services/api.service";
 import { useCurrentApp } from "@/components/context/app.context";
@@ -16,11 +16,13 @@ interface ChatBookSummary {
     quantity?: number;
     image?: string;
     averageStars?: number;
+    soldCount?: number;
 }
 
 interface Message {
     from: "user" | "bot";
     text: string;
+    intent?: string;
     books?: ChatBookSummary[];
     isError?: boolean;
     retryText?: string;
@@ -91,10 +93,11 @@ const ChatbotPopup = () => {
             const res = await chatbotAPI(textToSend, recentHistory);
             const data: any = res.data;
             const botReply: string = data?.botMessage ?? data?.message ?? t("bot.fallback");
+            const intent: string | undefined = data?.intent;
             const books: ChatBookSummary[] = Array.isArray(data?.books) ? data.books : [];
 
             setLoading(false);
-            setMessages(prev => [...prev, { from: "bot", text: "", books }]);
+            setMessages(prev => [...prev, { from: "bot", text: "", intent, books }]);
 
             let displayed = "";
             for (let i = 0; i < botReply.length; i++) {
@@ -105,6 +108,7 @@ const ChatbotPopup = () => {
                     copy[copy.length - 1] = {
                         from: "bot",
                         text: displayed + (i < botReply.length - 1 ? "▌" : ""),
+                        intent,
                         books,
                     };
                     return copy;
@@ -182,6 +186,11 @@ const ChatbotPopup = () => {
                                     )}
                                     {msg.books && msg.books.length > 0 && (
                                         <div className="chatbot-books" style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8 }}>
+                                            {msg.intent === "PERSONALIZED_RECOMMENDATION" && (
+                                                <Tag color="geekblue" style={{ alignSelf: "flex-start", marginBottom: 2 }}>
+                                                    {t("bot.personalizedBadge", "Gợi ý dành riêng cho bạn")}
+                                                </Tag>
+                                            )}
                                             {msg.books.map(b => (
                                                 <div
                                                     key={b.id}
@@ -212,6 +221,11 @@ const ChatbotPopup = () => {
                                                         {b.price != null && (
                                                             <span style={{ fontSize: 12, color: "#cf1322" }}>
                                                                 {b.price.toLocaleString()} đ
+                                                            </span>
+                                                        )}
+                                                        {b.soldCount != null && (
+                                                            <span style={{ fontSize: 11, color: "#595959" }}>
+                                                                Đã bán: {b.soldCount}
                                                             </span>
                                                         )}
                                                     </div>

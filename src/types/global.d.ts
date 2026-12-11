@@ -355,4 +355,10 @@ declare global {
     reason: string;
     score: number;
   }
+
+  interface IRatingEligibility {
+    eligible: boolean;
+    hasReviewed: boolean;
+    message: string;
+  }
 }

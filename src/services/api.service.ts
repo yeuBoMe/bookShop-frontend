@@ -631,3 +631,41 @@ export const recordBookViewAPI = (bookId: number) => {
     `/api/v1/recommendations/views/${bookId}`
   );
 };
+
+export const getRatingEligibilityAPI = (bookId: number) => {
+  return axios.get<IBackendRes<IRatingEligibility>>(
+    `/api/v1/ratings/eligibility/${bookId}`
+  );
+};
+
+export interface IAiBookSearchRequest {
+  query: string;
+  category?: string;
+  author?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  minStars?: number;
+  limit?: number;
+}
+
+export interface IExtractedSearchFilters {
+  semanticQuery?: string;
+  category?: string | null;
+  author?: string | null;
+  minPrice?: number | null;
+  maxPrice?: number | null;
+  minStars?: number | null;
+}
+
+export interface IAiBookSearchResponse {
+  books: IBook[];
+  detectedFilters: IExtractedSearchFilters;
+  similarBooks: IBookRecommendation[];
+}
+
+export const aiSearchBooksAPI = (payload: IAiBookSearchRequest) => {
+  return axios.post<IBackendRes<IAiBookSearchResponse>>(
+    `/api/v1/books/ai-search`,
+    payload
+  );
+};

@@ -9,6 +9,7 @@ import "styles/client/book/client.book.scss";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAddToCart } from "@/hooks/use-add-to-cart";
 import { formatPrice, getBookImageUrl } from "@/services/helper";
+import AiSearchPanel from "@/components/client/book/ai.search.panel";
 
 interface FilterValues {
     category?: string[];
@@ -189,6 +190,7 @@ const BookPage = () => {
         { key: "2", label: t("book.sortNewest") },
         { key: "3", label: t("book.sortPriceAsc") },
         { key: "4", label: t("book.sortPriceDesc") },
+        { key: "ai", label: t("book.aiSearchTab", "Tìm kiếm thông minh (AI)"), children: <AiSearchPanel /> },
     ];
 
     return (

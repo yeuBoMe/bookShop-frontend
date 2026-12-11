@@ -32,6 +32,7 @@ import {
     fetchListRatingsByBookIdAPI,
     getBookByIdAPI,
     getRatingByUserIdAndBookIdAPI,
+    getRatingEligibilityAPI,
     getSimilarBooksAPI,
     recordBookViewAPI
 } from "@/services/api.service";
@@ -60,6 +61,8 @@ const BookDetailPage = () => {
     const [quantity, setQuantity] = useState<number>(1);
     const [similarBooks, setSimilarBooks] = useState<IBookRecommendation[]>([]);
     const [similarLoading, setSimilarLoading] = useState<boolean>(false);
+    const [ratingEligibility, setRatingEligibility] = useState<IRatingEligibility | null>(null);
+    const [eligibilityLoading, setEligibilityLoading] = useState<boolean>(false);
 
     const [ratings, setRatings] = useState<IRating[]>([]);
     const [totalRatings, setTotalRatings] = useState<number>(0);
@@ -90,10 +93,31 @@ const BookDetailPage = () => {
             fetchSimilarBooks(bookId);
             if (user && user.id) {
                 fetchUserRating(user?.id, bookId);
+                fetchRatingEligibility(bookId);
                 recordBookViewAPI(bookId).catch(() => {});
+            } else {
+                setRatingEligibility(null);
             }
         }
     }, [id]);
+
+    const fetchRatingEligibility = async (bookId: number) => {
+        try {
+            setEligibilityLoading(true);
+            const res = await getRatingEligibilityAPI(bookId);
+            if (res.data) {
+                setRatingEligibility(res.data);
+            }
+        } catch {
+            setRatingEligibility({
+                eligible: false,
+                hasReviewed: false,
+                message: "Bạn cần mua và hoàn thành đơn hàng chứa cuốn sách này trước khi đánh giá."
+            });
+        } finally {
+            setEligibilityLoading(false);
+        }
+    };
 
     const fetchSimilarBooks = async (bookId: number) => {
         try {
@@ -403,34 +427,49 @@ const BookDetailPage = () => {
             label: t("book.tabReviews", { count: totalRatings }),
             children: (
                 <div className="reviews-content">
-                    {/* Rating Form - Only show if user hasn't rated */}
+                    {/* Rating Form - Only show if user is eligible and hasn't rated */}
                     {!userRating && (
-                        <div className="rating-form">
-                            <h3>{t("book.writeReview")}</h3>
-                            <div className="rating-stars">
-                                <span>{t("book.ratingLabel")}</span>
-                                <Rate
-                                    value={newRatingStars}
-                                    onChange={setNewRatingStars}
-                                />
+                        !user?.id ? (
+                            <div className="rating-form">
+                                <p>Vui lòng đăng nhập và mua sách để gửi đánh giá.</p>
+                                <Button type="primary" onClick={() => navigate("/login")}>
+                                    Đăng nhập
+                                </Button>
                             </div>
-                            <TextArea
-                                rows={4}
-                                placeholder={t("book.reviewPlaceholder")}
-                                value={newRatingComment}
-                                onChange={(e) => setNewRatingComment(e.target.value)}
-                                showCount
-                                required
-                            />
-                            <Button
-                                type="primary"
-                                onClick={handleSubmitRating}
-                                loading={isSubmitRating}
-                                style={{ marginTop: 10 }}
-                            >
-                                {t("book.submitReview")}
-                            </Button>
-                        </div>
+                        ) : eligibilityLoading ? (
+                            <div className="rating-form"><Spin /></div>
+                        ) : ratingEligibility && !ratingEligibility.eligible ? (
+                            <div className="rating-form">
+                                <p>{ratingEligibility.message}</p>
+                            </div>
+                        ) : ratingEligibility?.eligible ? (
+                            <div className="rating-form">
+                                <h3>{t("book.writeReview")}</h3>
+                                <div className="rating-stars">
+                                    <span>{t("book.ratingLabel")}</span>
+                                    <Rate
+                                        value={newRatingStars}
+                                        onChange={setNewRatingStars}
+                                    />
+                                </div>
+                                <TextArea
+                                    rows={4}
+                                    placeholder={t("book.reviewPlaceholder")}
+                                    value={newRatingComment}
+                                    onChange={(e) => setNewRatingComment(e.target.value)}
+                                    showCount
+                                    required
+                                />
+                                <Button
+                                    type="primary"
+                                    onClick={handleSubmitRating}
+                                    loading={isSubmitRating}
+                                    style={{ marginTop: 10 }}
+                                >
+                                    {t("book.submitReview")}
+                                </Button>
+                            </div>
+                        ) : null
                     )}
 
                     {/* User's existing rating */}
