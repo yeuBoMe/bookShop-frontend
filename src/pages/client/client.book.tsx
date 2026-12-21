@@ -306,9 +306,11 @@ const BookPage = () => {
                         ) : (
                             <>
                                 <Row gutter={[20, 20]} className="books-grid">
-                                    {books.map((book) => (
+                                    {books.map((book) => {
+                                        const isOutOfStock = (book.quantity ?? 0) <= 0;
+                                        return (
                                         <Col xs={12} sm={8} md={8} lg={6} key={book.id}>
-                                            <div className="book-card">
+                                            <div className={`book-card ${isOutOfStock ? "out-of-stock" : ""}`}>
                                                 <div
                                                     className="book-image-wrapper"
                                                     onClick={() => handleNavigateBookItem(book.id)}
@@ -317,7 +319,11 @@ const BookPage = () => {
                                                         src={getBookImageUrl(book.images)}
                                                         alt={book.name}
                                                     />
-                                                    <div className="book-badge">{t("common.hot")}</div>
+                                                    {isOutOfStock ? (
+                                                        <div className="out-of-stock-overlay">Đã hết hàng</div>
+                                                    ) : (
+                                                        <div className="book-badge">{t("common.hot")}</div>
+                                                    )}
                                                 </div>
 
                                                 <div className="book-info">
@@ -334,7 +340,7 @@ const BookPage = () => {
 
                                                     <div className="book-rating">
                                                         <Rate value={book.averageStars ?? 0} allowHalf disabled />
-                                                        <span className="sold-count">{t("book.soldCount")}</span>
+                                                        <span className="sold-count">{t("book.soldCount", { count: book.sold ?? 0 })}</span>
                                                     </div>
 
                                                     <Button
@@ -342,14 +348,16 @@ const BookPage = () => {
                                                         icon={<ShoppingCartOutlined />}
                                                         className="book-add-cart-btn"
                                                         onClick={(e) => handleAddToCart(e, book)}
+                                                        disabled={isOutOfStock}
                                                         block
                                                     >
-                                                        {t("book.addToCart")}
+                                                        {isOutOfStock ? "Đã hết hàng" : t("book.addToCart")}
                                                     </Button>
                                                 </div>
                                             </div>
                                         </Col>
-                                    ))}
+                                        );
+                                    })}
                                 </Row>
 
                                 {hasNext && (

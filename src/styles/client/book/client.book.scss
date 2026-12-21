@@ -169,6 +169,31 @@
         }
       }
 
+      &.out-of-stock {
+        opacity: 0.7;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+
+        .book-image-wrapper img {
+          filter: grayscale(40%);
+        }
+
+        .out-of-stock-overlay {
+          position: absolute;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.52);
+          color: #ffffff;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: 700;
+          font-size: 15px;
+          letter-spacing: 0.5px;
+          text-transform: uppercase;
+          z-index: 2;
+          backdrop-filter: blur(1.5px);
+        }
+      }
+
       .book-image-wrapper {
         position: relative;
         width: 100%;

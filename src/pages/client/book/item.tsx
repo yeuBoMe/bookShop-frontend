@@ -676,7 +676,12 @@ const BookDetailPage = () => {
                                 </div>
                                 <div className="meta-item">
                                     <span className="meta-label">{t("book.metaStatus")}</span>
-                                    <span className="meta-value">{t("book.inStock")}</span>
+                                    <span
+                                        className="meta-value"
+                                        style={(book.quantity ?? 0) <= 0 ? { color: "#ff4d4f", fontWeight: 600 } : undefined}
+                                    >
+                                        {(book.quantity ?? 0) <= 0 ? "Đã hết hàng" : t("book.inStock")}
+                                    </span>
                                 </div>
                             </div>
 
@@ -704,8 +709,9 @@ const BookDetailPage = () => {
                                     icon={<ShoppingCartOutlined />}
                                     className="btn-add-cart"
                                     onClick={handleAddToCart}
+                                    disabled={(book.quantity ?? 0) <= 0}
                                 >
-                                    {t("book.addToCartLong")}
+                                    {(book.quantity ?? 0) <= 0 ? "Đã hết hàng" : t("book.addToCartLong")}
                                 </Button>
                             </div>
 
