@@ -28,7 +28,7 @@ class WebSocketService {
 
     const baseBackendUrl =
       import.meta.env.VITE_BACKEND_URL ||
-      "https://bookshop-backend-rk5k.onrender.com";
+      "https://bookshop-backend-1-f4d9.onrender.com";
 
     const socket = new SockJS(`${baseBackendUrl}/chat-websocket`);
 

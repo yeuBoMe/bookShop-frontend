@@ -22,7 +22,7 @@ const LoginPage = () => {
   const { notification, message } = App.useApp();
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState<boolean>(false);
-  const baseBackendUrl = import.meta.env.VITE_BACKEND_URL || 'https://bookshop-backend-rk5k.onrender.com';
+  const baseBackendUrl = import.meta.env.VITE_BACKEND_URL || 'https://bookshop-backend-1-f4d9.onrender.com';
 
   const handleLoginRequest: FormProps<LoginValues>['onFinish'] = async (values) => {
     try {
