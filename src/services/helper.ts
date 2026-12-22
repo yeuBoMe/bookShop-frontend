@@ -94,3 +94,18 @@ export const downloadBlobAsFile = (blob: Blob, fileName: string) => {
   document.body.removeChild(link);
   window.URL.revokeObjectURL(url);
 };
+
+/**
+ * Che bớt địa chỉ email để hiển thị an toàn ở bước xác thực OTP (vd: u***r@gmail.com).
+ */
+export const maskEmail = (email: string): string => {
+  const trimmed = email.trim();
+  const atIndex = trimmed.indexOf("@");
+  if (atIndex <= 0) return trimmed;
+  const local = trimmed.slice(0, atIndex);
+  const domain = trimmed.slice(atIndex);
+  if (local.length <= 2) {
+    return `${local[0]}***${domain}`;
+  }
+  return `${local[0]}***${local[local.length - 1]}${domain}`;
+};

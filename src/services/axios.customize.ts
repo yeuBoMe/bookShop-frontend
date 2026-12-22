@@ -19,6 +19,16 @@ const NO_REFRESH_PATHS = [
   "/api/v1/auth/login",
   "/api/v1/auth/register",
   "/api/v1/auth/logout",
+  "/api/v1/auth/forgot-password",
+  "/api/v1/auth/verify-reset-otp",
+  "/api/v1/auth/reset-password",
+];
+
+/** Các endpoint công khai không gửi kèm Bearer token (tránh lỗi 401 khi còn token cũ hỏng). */
+const NO_AUTH_HEADER_PATHS = [
+  "/api/v1/auth/forgot-password",
+  "/api/v1/auth/verify-reset-otp",
+  "/api/v1/auth/reset-password",
 ];
 
 const instance = axios.create({
@@ -59,8 +69,10 @@ const readLanguage = (): string => {
 
 instance.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
+    const url = config.url ?? "";
+    const skipAuth = NO_AUTH_HEADER_PATHS.some((path) => url.includes(path));
     const token = getAccessToken();
-    if (token) {
+    if (token && !skipAuth) {
       config.headers.set("Authorization", `Bearer ${token}`);
     }
     // Backend dịch message theo header này (messages.properties / messages_vi.properties).
@@ -107,7 +119,7 @@ const onSessionExpired = () => {
   // Không dùng navigate() được ở đây (ngoài React tree). Chỉ chuyển hướng khi
   // đang ở trang cần đăng nhập, để trang công khai không bị đá về /login.
   const { pathname } = window.location;
-  const isPublicPage = ["/", "/books", "/about", "/login", "/register"].some(
+  const isPublicPage = ["/", "/books", "/about", "/login", "/register", "/forgot-password"].some(
     (p) => pathname === p || pathname.startsWith("/books/")
   );
   if (!isPublicPage) {

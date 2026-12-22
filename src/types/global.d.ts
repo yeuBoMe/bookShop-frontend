@@ -361,4 +361,14 @@ declare global {
     hasReviewed: boolean;
     message: string;
   }
+
+  interface IForgotPasswordRes {
+    otpExpiresInSeconds: number;
+    resendAfterSeconds: number;
+  }
+
+  interface IVerifyResetOtpRes {
+    resetToken: string;
+    expiresIn: number;
+  }
 }

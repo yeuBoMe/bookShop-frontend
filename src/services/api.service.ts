@@ -433,6 +433,32 @@ export const getDashBoardInfoAPI = () => {
 };
 
 // Module auth
+export const forgotPasswordAPI = (email: string) => {
+  return axios.post<IBackendRes<IForgotPasswordRes>>(
+    "/api/v1/auth/forgot-password",
+    { email }
+  );
+};
+
+export const verifyResetOtpAPI = (email: string, otp: string) => {
+  return axios.post<IBackendRes<IVerifyResetOtpRes>>(
+    "/api/v1/auth/verify-reset-otp",
+    { email, otp }
+  );
+};
+
+export const resetPasswordAPI = (
+  resetToken: string,
+  newPassword: string,
+  confirmPassword: string
+) => {
+  return axios.post<IBackendRes<null>>("/api/v1/auth/reset-password", {
+    resetToken,
+    newPassword,
+    confirmPassword,
+  });
+};
+
 export const loginAPI = (email: string, password: string) => {
   const data = {
     username: email,

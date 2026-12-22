@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormProps } from 'antd';
 import { useTranslation } from "react-i18next";
 import { App, Button, Col, Divider, Form, Input, Row } from 'antd';
 import "styles/auth/login.scss";
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { loginAPI } from '@/services/api.service';
 import { useCurrentApp } from '@/components/context/app.context';
 
@@ -18,8 +18,17 @@ const LoginPage = () => {
 
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const { notification, message } = App.useApp();
+
+  useEffect(() => {
+    const state = location.state as { passwordResetSuccess?: boolean } | null;
+    if (state?.passwordResetSuccess) {
+      message.success(t("auth.forgot.resetSuccessToast"));
+      navigate(location.pathname + location.search, { replace: true, state: {} });
+    }
+  }, [location, message, navigate, t]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState<boolean>(false);
   const baseBackendUrl = import.meta.env.VITE_BACKEND_URL || 'https://bookshop-backend-1-f4d9.onrender.com';
@@ -124,6 +133,10 @@ const LoginPage = () => {
                 >
                   <Input.Password size="large" placeholder="••••••••" />
                 </Form.Item>
+
+                <div style={{ textAlign: 'right', marginTop: -12, marginBottom: 16 }}>
+                  <Link to="/forgot-password">{t("auth.forgot.link")}</Link>
+                </div>
 
                 <Form.Item className="login-button">
                   <div className="login-buttons-wrapper">

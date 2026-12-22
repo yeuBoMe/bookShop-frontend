@@ -37,6 +37,7 @@ const CheckoutFail = lazy(() => import('@/components/client/checkout/checkout-fa
 
 const LoginPage = lazy(() => import('pages/auth/login'));
 const RegisterPage = lazy(() => import('pages/auth/register'));
+const ForgotPasswordPage = lazy(() => import('pages/auth/forgot-password'));
 
 const DashBoardPage = lazy(() => import('@/pages/admin/dashboard'));
 const ManageBookPage = lazy(() => import('pages/admin/manage.book'));
@@ -118,6 +119,7 @@ const router = createBrowserRouter([
   },
   { path: "/login", element: withSuspense(<LoginPage />) },
   { path: "/register", element: withSuspense(<RegisterPage />) },
+  { path: "/forgot-password", element: withSuspense(<ForgotPasswordPage />) },
 ]);
 
 createRoot(document.getElementById('root')!).render(
