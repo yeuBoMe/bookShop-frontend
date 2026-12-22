@@ -290,6 +290,7 @@
       "emailSubtitle": "Nhập email tài khoản của bạn để nhận mã xác thực OTP.",
       "sendOtp": "Gửi mã OTP",
       "backToLogin": "Quay lại đăng nhập",
+      "back": "Quay lại",
       "otpTitle": "Nhập mã xác thực OTP",
       "otpSubtitle": "Nếu tài khoản tồn tại, mã 6 chữ số đã được gửi tới {{email}}.",
       "otpLabel": "Mã xác thực OTP 6 chữ số",
@@ -316,7 +317,14 @@
       "genericError": "Đã có lỗi xảy ra. Vui lòng thử lại sau."
     },
     "loginFailed": "Đăng nhập thất bại",
-    "loginFailedDesc": "Tài khoản hoặc mật khẩu không chính xác",
+    "loginFailedDesc": "Email hoặc mật khẩu không chính xác.",
+    "genericError": "Đã có lỗi xảy ra. Vui lòng thử lại sau.",
+    "lock": {
+      "title": "Tạm khóa đăng nhập",
+      "description": "Bạn đã đăng nhập sai quá nhiều lần. Vui lòng thử lại sau hoặc đặt lại mật khẩu.",
+      "countdown": "Thử lại sau",
+      "resetNow": "Đặt lại mật khẩu ngay"
+    },
     "registerSuccess": "Tạo tài khoản thành công!",
     "emailPlaceholder": "example@email.com",
     "copyright": "© Hoài Ninh 2025",

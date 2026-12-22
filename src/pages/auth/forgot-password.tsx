@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Col, Row } from "antd";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   forgotPasswordAPI,
@@ -23,6 +23,8 @@ interface ApiErrorShape {
 const ForgotPasswordPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
+  const fromProfile = (location.state as { from?: string } | null)?.from === "profile";
 
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState<string>("");
@@ -159,6 +161,7 @@ const ForgotPasswordPage = () => {
                   loading={loading}
                   errorMessage={errorMessage}
                   onSubmit={(val) => handleRequestOtp(val, false)}
+                  onBack={fromProfile ? () => navigate(-1) : undefined}
                 />
               )}
 

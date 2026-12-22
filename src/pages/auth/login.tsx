@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FormProps } from 'antd';
 import { useTranslation } from "react-i18next";
-import { App, Button, Col, Divider, Form, Input, Row } from 'antd';
+import { Alert, App, Button, Col, Divider, Form, Input, Row } from 'antd';
 import "styles/auth/login.scss";
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { loginAPI } from '@/services/api.service';
@@ -22,23 +22,65 @@ const LoginPage = () => {
   const [searchParams] = useSearchParams();
   const { notification, message } = App.useApp();
 
+  const [lockDeadline, setLockDeadline] = useState<number | null>(null);
+  const [remainingSeconds, setRemainingSeconds] = useState<number>(0);
+
   useEffect(() => {
     const state = location.state as { passwordResetSuccess?: boolean } | null;
     if (state?.passwordResetSuccess) {
+      setLockDeadline(null);
+      setRemainingSeconds(0);
       message.success(t("auth.forgot.resetSuccessToast"));
       navigate(location.pathname + location.search, { replace: true, state: {} });
     }
   }, [location, message, navigate, t]);
+
+  useEffect(() => {
+    if (!lockDeadline) {
+      setRemainingSeconds(0);
+      return;
+    }
+
+    const updateRemaining = () => {
+      const seconds = Math.max(0, Math.ceil((lockDeadline - Date.now()) / 1000));
+      setRemainingSeconds(seconds);
+      if (seconds === 0) {
+        setLockDeadline(null);
+      }
+    };
+
+    updateRemaining();
+    const timer = window.setInterval(updateRemaining, 1000);
+    return () => window.clearInterval(timer);
+  }, [lockDeadline]);
+
+  const formatCountdown = (totalSeconds: number) => {
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  };
+
+  const isLocked = lockDeadline !== null && remainingSeconds > 0;
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState<boolean>(false);
   const baseBackendUrl = import.meta.env.VITE_BACKEND_URL || 'https://bookshop-backend-1-f4d9.onrender.com';
 
+  const handleValuesChange: FormProps<LoginValues>['onValuesChange'] = (changedValues) => {
+    if (Object.prototype.hasOwnProperty.call(changedValues, 'username') && lockDeadline !== null) {
+      setLockDeadline(null);
+      setRemainingSeconds(0);
+    }
+  };
+
   const handleLoginRequest: FormProps<LoginValues>['onFinish'] = async (values) => {
+    if (isLocked) return;
     try {
       setIsLoading(true);
       const loginResponse = await loginAPI(values.username, values.password);
 
       if (loginResponse?.data) {
+        setLockDeadline(null);
+        setRemainingSeconds(0);
         localStorage.setItem("access_token", loginResponse.data.access_token);
 
         const mappedILoginToIUser: IUser = {
@@ -67,13 +109,29 @@ const LoginPage = () => {
 
         navigate(redirectPath, { replace: true });
       }
-    } catch {
-      notification.error({
-        message: t("auth.loginFailed"),
-        description: t("auth.loginFailedDesc"),
-        duration: 5,
-        placement: 'topRight'
-      });
+    } catch (error) {
+      const apiError = error as Partial<IBackendRes<ILoginThrottleData>> | undefined;
+      const statusCode = Number(apiError?.statusCode);
+      const retryAfterSeconds = Number(apiError?.data?.retryAfterSeconds);
+
+      if (statusCode === 429 && Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0) {
+        setLockDeadline(Date.now() + Math.ceil(retryAfterSeconds) * 1000);
+        setRemainingSeconds(Math.ceil(retryAfterSeconds));
+      } else if (statusCode === 401) {
+        notification.error({
+          message: t("auth.loginFailed"),
+          description: t("auth.loginFailedDesc"),
+          duration: 5,
+          placement: 'topRight'
+        });
+      } else {
+        notification.error({
+          message: t("auth.loginFailed"),
+          description: t("auth.genericError"),
+          duration: 5,
+          placement: 'topRight'
+        });
+      }
       setIsAuthenticated(false);
     } finally {
       setIsLoading(false);
@@ -101,11 +159,35 @@ const LoginPage = () => {
               <h1 className="login-title">{t("auth.loginTitle")}</h1>
               <p className="login-subtitle">{t("auth.loginSubtitle")}</p>
 
+              {isLocked && (
+                <Alert
+                  type="warning"
+                  showIcon
+                  role="alert"
+                  style={{ marginBottom: 16 }}
+                  message={t("auth.lock.title")}
+                  description={
+                    <div>
+                      <div>{t("auth.lock.description")}</div>
+                      <div style={{ marginTop: 8, fontWeight: 600 }} aria-live="off">
+                        {t("auth.lock.countdown")}: {formatCountdown(remainingSeconds)}
+                      </div>
+                      <div style={{ marginTop: 8 }}>
+                        <Link to="/forgot-password" style={{ fontWeight: 600 }}>
+                          {t("auth.lock.resetNow")}
+                        </Link>
+                      </div>
+                    </div>
+                  }
+                />
+              )}
+
               <Form
                 name="basic"
                 layout="vertical"
                 form={form}
                 onFinish={handleLoginRequest}
+                onValuesChange={handleValuesChange}
                 autoComplete="off"
               >
                 <Form.Item<LoginValues>
@@ -144,6 +226,7 @@ const LoginPage = () => {
                       type="primary"
                       htmlType="submit"
                       loading={isLoading}
+                      disabled={isLocked}
                       size="large"
                       className="login-submit-button"
                     >

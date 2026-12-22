@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { Modal, Tabs, Form, Input, Button, Upload, Image, App } from "antd";
 import { UserOutlined, LockOutlined, MailOutlined, PhoneOutlined, LoadingOutlined, PlusOutlined } from "@ant-design/icons";
 import type { FormProps, GetProp, UploadFile, UploadProps } from "antd";
@@ -41,6 +42,7 @@ const ProfilePage = () => {
     const { notification, message } = App.useApp();
 
     const { t } = useTranslation();
+    const navigate = useNavigate();
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [activeTab, setActiveTab] = useState("1");
@@ -337,6 +339,20 @@ const ProfilePage = () => {
                         onFinish={handleUpdatePassword}
                         className="profile-form"
                     >
+                        <div style={{ textAlign: "right", marginTop: -12, marginBottom: 12 }}>
+                            <Button
+                                type="link"
+                                size="small"
+                                style={{ padding: 0 }}
+                                onClick={() => {
+                                    handleCloseModal();
+                                    navigate("/forgot-password", { state: { from: "profile" } });
+                                }}
+                            >
+                                {t("auth.forgot.link")}
+                            </Button>
+                        </div>
+
                         <Form.Item<PasswordValues>
                             label={t("profile.currentPassword")}
                             name="currentPassword"

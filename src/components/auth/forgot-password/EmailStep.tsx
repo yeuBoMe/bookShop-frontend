@@ -12,9 +12,10 @@ interface EmailStepProps {
   loading: boolean;
   errorMessage: string | null;
   onSubmit: (email: string) => void;
+  onBack?: () => void;
 }
 
-const EmailStep = ({ initialEmail, loading, errorMessage, onSubmit }: EmailStepProps) => {
+const EmailStep = ({ initialEmail, loading, errorMessage, onSubmit, onBack }: EmailStepProps) => {
   const { t } = useTranslation();
   const [form] = Form.useForm<EmailStepValues>();
 
@@ -78,7 +79,19 @@ const EmailStep = ({ initialEmail, loading, errorMessage, onSubmit }: EmailStepP
       </Form>
 
       <div className="login-register-link">
-        <Link to="/login">{t("auth.forgot.backToLogin")}</Link>
+        {onBack ? (
+          <a
+            href="#back"
+            onClick={(e) => {
+              e.preventDefault();
+              onBack();
+            }}
+          >
+            {t("auth.forgot.back")}
+          </a>
+        ) : (
+          <Link to="/login">{t("auth.forgot.backToLogin")}</Link>
+        )}
       </div>
     </>
   );

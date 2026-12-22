@@ -371,4 +371,8 @@ declare global {
     resetToken: string;
     expiresIn: number;
   }
+
+  interface ILoginThrottleData {
+    retryAfterSeconds: number;
+  }
 }

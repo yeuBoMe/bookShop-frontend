@@ -290,6 +290,7 @@
       "emailSubtitle": "Enter your account email to receive an OTP verification code.",
       "sendOtp": "Send OTP code",
       "backToLogin": "Back to login",
+      "back": "Go back",
       "otpTitle": "Enter OTP verification code",
       "otpSubtitle": "If the account exists, a 6-digit code has been sent to {{email}}.",
       "otpLabel": "6-digit OTP verification code",
@@ -316,7 +317,14 @@
       "genericError": "Something went wrong. Please try again later."
     },
     "loginFailed": "Login failed",
-    "loginFailedDesc": "Incorrect email or password",
+    "loginFailedDesc": "Invalid email or password.",
+    "genericError": "Something went wrong. Please try again later.",
+    "lock": {
+      "title": "Login temporarily blocked",
+      "description": "Too many failed login attempts. Please try again later or reset your password.",
+      "countdown": "Try again in",
+      "resetNow": "Reset password now"
+    },
     "registerSuccess": "Account created successfully!",
     "emailPlaceholder": "example@email.com",
     "copyright": "© Hoai Ninh 2025",

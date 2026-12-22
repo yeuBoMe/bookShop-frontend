@@ -26,6 +26,7 @@ const NO_REFRESH_PATHS = [
 
 /** Các endpoint công khai không gửi kèm Bearer token (tránh lỗi 401 khi còn token cũ hỏng). */
 const NO_AUTH_HEADER_PATHS = [
+  "/api/v1/auth/login",
   "/api/v1/auth/forgot-password",
   "/api/v1/auth/verify-reset-otp",
   "/api/v1/auth/reset-password",
